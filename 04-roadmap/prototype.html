@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine · Spotlight Curated Rail (A1a) · Prototype</title>
+<style>
+  /* All text colors meet ≥4.5:1 against their background in both themes. */
+  :root, [data-theme="light"] {
+    --bg: #f7f7f8; --surface: #ffffff; --surface-2: #eef0f3;
+    --text: #16181d; --muted: #4a4f59; --border: #c9ccd3;
+    --accent: #0b57a4; --on-accent: #ffffff;
+    --ok: #1d6b34; --warn-bg: #fff4e5; --warn-text: #7a3e00;
+    --focus: #0b57a4;
+  }
+  [data-theme="dark"] {
+    --bg: #0f1115; --surface: #1a1d24; --surface-2: #242833;
+    --text: #eef0f4; --muted: #b4bac6; --border: #3a3f4b;
+    --accent: #7cb8ff; --on-accent: #0b1220;
+    --ok: #7ddc94; --warn-bg: #3a2a10; --warn-text: #ffd59a;
+    --focus: #7cb8ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  header.app { display: flex; align-items: center; gap: 16px; padding: 14px 24px;
+               background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; }
+  .spacer { flex: 1; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--surface-2);
+          color: var(--text); border: 1px solid var(--border); }
+  .btn { border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+         padding: 8px 14px; border-radius: 8px; }
+  .btn.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
+  .btn.big { padding: 14px 28px; font-size: 18px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 0; min-height: calc(100vh - 64px); }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  main { padding: 24px; min-width: 0; }
+  aside { background: var(--surface); border-left: 1px solid var(--border); padding: 20px; font-size: 14px; }
+  aside h2 { font-size: 15px; margin: 0 0 8px; }
+  aside fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 16px; padding: 10px 12px; }
+  aside legend { font-weight: 700; padding: 0 4px; }
+  aside label { display: block; margin: 4px 0; }
+  .note { color: var(--muted); font-size: 13px; margin: 4px 0 12px; }
+
+  .row { margin-bottom: 28px; }
+  .row h2 { font-size: 20px; margin: 0 0 2px; }
+  .row .sub { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 14px;
+          overflow-x: auto; padding: 6px 4px 10px; }
+  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 10px; padding: 0;
+          text-align: left; color: var(--text); overflow: hidden; transition: transform .12s; }
+  .card:hover, .card:focus-visible { transform: scale(1.04); border-color: var(--accent); }
+  .poster { height: 150px; display: flex; align-items: flex-end; padding: 10px;
+            color: #ffffff; font-weight: 800; font-size: 34px; }
+  /* Poster gradients are all dark enough for white text (≥4.5:1). */
+  .p0 { background: linear-gradient(135deg,#1e3a5f,#2b4f7d); } .p1 { background: linear-gradient(135deg,#4a1d3f,#6b2a5a); }
+  .p2 { background: linear-gradient(135deg,#1f4a33,#2c6447); } .p3 { background: linear-gradient(135deg,#5a2a12,#7a3a1a); }
+  .p4 { background: linear-gradient(135deg,#2e2a5c,#433d80); } .p5 { background: linear-gradient(135deg,#3d3d3d,#555555); }
+  .cap { padding: 8px 10px 10px; }
+  .cap strong { display: block; font-size: 14px; line-height: 1.25; }
+  .cap span { color: var(--muted); font-size: 12px; }
+  .byw .card { opacity: 1; }
+
+  .banner { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 10px 14px;
+            margin-bottom: 16px; font-size: 14px; }
+
+  .detail { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+            display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 24px; max-width: 820px; }
+  @media (max-width: 640px) { .detail { grid-template-columns: 1fr; } }
+  .detail .poster { height: 300px; border-radius: 10px; font-size: 64px; }
+  .detail h1 { margin: 0 0 4px; font-size: 30px; }
+  .meta { color: var(--muted); margin: 0 0 14px; }
+  .reason { border-left: 4px solid var(--accent); padding: 6px 12px; margin: 0 0 14px; background: var(--surface-2); border-radius: 0 6px 6px 0; }
+  .prov { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .success { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px; max-width: 640px; }
+  .success h1 { margin: 0 0 8px; font-size: 28px; }
+  .stat { font-size: 40px; font-weight: 800; margin: 12px 0 0; }
+  .ok { color: var(--ok); font-weight: 700; }
+
+  ol.log { list-style: none; padding: 0; margin: 0; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 340px; overflow: auto; }
+  ol.log li { padding: 3px 0; border-bottom: 1px dashed var(--border); word-break: break-word; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="app">
+  <span class="brand">StreamLine</span>
+  <span class="pill" id="variantPill"></span>
+  <span class="pill" id="clockPill" aria-live="off"></span>
+  <span class="spacer"></span>
+  <button class="btn" id="themeBtn" aria-pressed="false">🌙 Dark</button>
+</header>
+
+<div class="layout">
+  <main id="main" tabindex="-1"></main>
+
+  <aside aria-label="Prototype controls and event log">
+    <h2>Prototype controls</h2>
+    <p class="note">These are not part of the product. They simulate the 50/50 test and the unhappy paths from the PRD.</p>
+    <fieldset>
+      <legend>Variant (FR6)</legend>
+      <label><input type="radio" name="variant" value="spotlight" checked> Spotlight (50%)</label>
+      <label><input type="radio" name="variant" value="control"> Control (50%)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Force a failure</legend>
+      <label><input type="radio" name="fail" value="none" checked> None</label>
+      <label><input type="radio" name="fail" value="error"> Rail fails to load</label>
+      <label><input type="radio" name="fail" value="few"> Only 6 valid picks (licenses expired)</label>
+      <label><input type="checkbox" id="pullNext"> Pull the next title I press Play on</label>
+    </fieldset>
+    <p><button class="btn" id="endBtn">End session without playing</button></p>
+    <h2>Event log (M4)</h2>
+    <ol class="log" id="log" aria-live="polite"></ol>
+  </aside>
+</div>
+
+<script>
+/* ---------- Data (inline, no external APIs) ---------- */
+// Catalog: the only titles that "exist". Every rail ID is validated against this.
+const CATALOG = {
+  t01:{title:"The Lighthouse Keeper's Daughter", year:2019, genre:"Drama", runtime:"1h 52m", franchise:"lhk", p:0},
+  t02:{title:"Quiet Hours", year:2021, genre:"Slow-burn thriller", runtime:"1h 41m", franchise:"qh", p:1},
+  t03:{title:"Paper Orchards", year:2017, genre:"Comedy-drama", runtime:"1h 38m", franchise:"po", p:2},
+  t04:{title:"Salt & Ember", year:2022, genre:"Period romance", runtime:"2h 04m", franchise:"se", p:3},
+  t05:{title:"The Long Way to Odessa", year:2018, genre:"Road movie", runtime:"1h 47m", franchise:"lwo", p:4},
+  t06:{title:"Northbound Static", year:2020, genre:"Mystery", runtime:"1h 55m", franchise:"ns", p:5},
+  t07:{title:"A Small Fire in Winter", year:2016, genre:"Drama", runtime:"1h 36m", franchise:"sfw", p:0},
+  t08:{title:"Glasswork", year:2023, genre:"Documentary", runtime:"1h 29m", franchise:"gw", p:2},
+  t09:{title:"Ferryman's Rest", year:2015, genre:"Dark comedy", runtime:"1h 44m", franchise:"fr", p:1},
+  t10:{title:"Under the Copper Sky", year:2021, genre:"Sci-fi drama", runtime:"2h 01m", franchise:"ucs", p:4},
+  t11:{title:"Margins", year:2019, genre:"Character study", runtime:"1h 33m", franchise:"mg", p:3},
+  // "Because you watched" repeats (the moment of misery)
+  v1:{title:"Iron Vector 2", year:2018, genre:"Action", runtime:"2h 08m", franchise:"iv", p:5},
+  v2:{title:"Iron Vector 3", year:2020, genre:"Action", runtime:"2h 12m", franchise:"iv", p:5},
+  v3:{title:"Iron Vector: Origins", year:2021, genre:"Action", runtime:"2h 02m", franchise:"iv", p:5},
+  v4:{title:"Iron Vector: Rogue Unit", year:2022, genre:"Action", runtime:"1h 59m", franchise:"iv", p:5},
+  v5:{title:"Iron Vector 4", year:2023, genre:"Action", runtime:"2h 15m", franchise:"iv", p:5},
+};
+// Editorial config (M2): hand-edited list. "Reason" is editor-written only, never generated.
+const EDITORIAL = [
+  {id:"t01", reason:"A quiet, beautifully shot family story. Our editors' pick for a slow evening."},
+  {id:"t02", reason:"Tension built from silence, not explosions."},
+  {id:"t03", reason:"Warm and funny without being silly."},
+  {id:"t04", reason:""},                          // empty reason is allowed (A2 ships separately)
+  {id:"t05", reason:"Two strangers, one car, no wasted minute."},
+  {id:"t06", reason:"A mystery that trusts you to keep up."},
+  {id:"t07", reason:"Short, devastating, worth it."},
+  {id:"t08", reason:"You'll never look at a window the same way."},
+  {id:"t09", reason:"Pitch-black humour with a big heart."},
+  {id:"t10", reason:"Big ideas, small cast, real feeling."},
+];
+const BACKUP = [{id:"t11", reason:"A portrait of a life lived at the edges."}];
+const BYW = ["v1","v2","v3","v4","v5"];
+const MIN_PICKS = 8, MAX_PICKS = 10, WINDOW_S = 600;
+
+/* ---------- State (in memory only) ---------- */
+const state = {
+  theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  variant: "spotlight", fail: "none", pullNext: false,
+  screen: "home", selected: null, selectedSource: null, focusId: null,
+  sessionStart: Date.now(), played: null, notice: "", expired: new Set(), pulled: new Set(),
+  events: [],
+};
+
+/* ---------- Helpers ---------- */
+const $ = s => document.querySelector(s);
+const secs = () => Math.round((Date.now() - state.sessionStart) / 1000);
+const fmt = s => (s >= 60 ? Math.floor(s/60) + " min " : "") + (s % 60) + " s";
+function log(name, props = {}) {
+  state.events.push({t: secs(), name, props: {variant: state.variant, ...props}});
+  renderLog();
+}
+
+// Safety guard + FR2/FR3/FR4: only editorial IDs that exist in the catalog, are licensed,
+// and don't repeat a franchise. Backup list fills gaps. Fewer than 8 → hide the rail.
+function buildRail() {
+  const seen = new Set(), out = [];
+  for (const pick of [...EDITORIAL, ...BACKUP]) {
+    if (out.length >= MAX_PICKS) break;
+    const t = CATALOG[pick.id];
+    if (!t || !t.title) continue;                               // unknown ID → drop
+    if (state.expired.has(pick.id) || state.pulled.has(pick.id)) continue;
+    if (seen.has(t.franchise)) continue;                       // FR4
+    seen.add(t.franchise);
+    out.push({...pick, ...t});
+  }
+  return out.length >= MIN_PICKS ? out : null;
+}
+
+function card(item, source, idx) {
+  const t = CATALOG[item.id] || item;
+  return `<button class="card" data-id="${item.id}" data-source="${source}"
+            aria-label="${t.title}, ${t.year}, ${t.genre}, ${t.runtime}">
+      <div class="poster p${t.p}" aria-hidden="true">${t.title[0]}</div>
+      <div class="cap"><strong>${t.title}</strong><span>${t.year} · ${t.genre} · ${t.runtime}</span></div>
+    </button>`;
+}
+
+/* ---------- Screens ---------- */
+function renderHome() {
+  let html = "", rail = null;
+  if (state.notice) html += `<div class="banner" role="status">${state.notice}</div>`;
+  if (state.variant === "spotlight") {
+    if (state.fail === "error") {
+      log("rail_error", {reason: "load_failed_or_timeout_2s"});
+    } else {
+      rail = buildRail();
+      if (!rail) log("rail_suppressed", {valid_titles: countValid()});
+    }
+  }
+  if (rail) {
+    html += `<section class="row" aria-labelledby="spot-h">
+      <h2 id="spot-h">Spotlight</h2>
+      <p class="sub">${rail.length} films picked by StreamLine editors this week. No algorithm, no repeats.</p>
+      <div class="rail">${rail.map(r => card(r, "spotlight")).join("")}</div></section>`;
+    log("rail_impression", {titles: rail.length});
+  }
+  html += `<section class="row byw" aria-labelledby="byw-h">
+      <h2 id="byw-h">Because you watched Iron Vector</h2>
+      <p class="sub">Existing algorithmic row (unchanged)</p>
+      <div class="rail">${BYW.map(id => card({id}, "because_you_watched")).join("")}</div></section>`;
+  $("#main").innerHTML = html;
+  state.notice = "";
+  const target = (state.focusId && $(`.card[data-id="${state.focusId}"]`)) || $(".card");
+  if (target && state.focusId) target.focus();
+}
+
+function countValid() {
+  return EDITORIAL.concat(BACKUP).filter(p => CATALOG[p.id] && !state.expired.has(p.id) && !state.pulled.has(p.id)).length;
+}
+
+function renderDetail() {
+  const id = state.selected, t = CATALOG[id];
+  const pick = [...EDITORIAL, ...BACKUP].find(p => p.id === id);
+  const isSpot = state.selectedSource === "spotlight";
+  $("#main").innerHTML = `<article class="detail" aria-labelledby="d-title">
+      <div class="poster p${t.p}" aria-hidden="true">${t.title[0]}</div>
+      <div>
+        <h1 id="d-title">${t.title}</h1>
+        <p class="meta">${t.year} · ${t.genre} · ${t.runtime}</p>
+        ${isSpot && pick && pick.reason ? `<p class="reason">${pick.reason}</p>` : ""}
+        <div class="actions">
+          <button class="btn primary big" id="playBtn">▶ Play</button>
+          <button class="btn big" id="backBtn">Back</button>
+        </div>
+        ${isSpot ? `<p class="prov">Picked by StreamLine editors</p>` : ""}
+      </div></article>`;
+  $("#playBtn").focus();   // FR5: Play has default focus → 2 actions total
+}
+
+function renderPlaying() {
+  const p = state.played, t = CATALOG[p.id], within = p.s <= WINDOW_S;
+  $("#main").innerHTML = `<section class="success" aria-labelledby="np" role="status">
+      <p class="meta">Now playing</p>
+      <h1 id="np">${t.title}</h1>
+      <p class="meta">${t.year} · ${t.genre} · ${t.runtime}</p>
+      <p>Time from opening StreamLine to Play</p>
+      <p class="stat">${fmt(p.s)}</p>
+      <p class="${within ? "ok" : ""}">${within ? "✓ Within the 10-minute session-to-play window" : "Outside the 10-minute window"}</p>
+      <p class="meta">Source: ${p.source === "spotlight" ? "Spotlight rail" : "Because you watched"}</p>
+      <div class="actions"><button class="btn primary" id="newBtn">Start a new session</button></div>
+    </section>`;
+  $("#newBtn").focus();
+}
+
+function render() {
+  document.documentElement.dataset.theme = state.theme;
+  $("#themeBtn").textContent = state.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  $("#themeBtn").setAttribute("aria-pressed", String(state.theme === "dark"));
+  $("#variantPill").textContent = "Variant: " + (state.variant === "spotlight" ? "Spotlight" : "Control");
+  ({home: renderHome, detail: renderDetail, playing: renderPlaying})[state.screen]();
+}
+
+function renderLog() {
+  $("#log").innerHTML = state.events.slice().reverse().map(e =>
+    `<li>t+${e.t}s <strong>${e.name}</strong> ${Object.entries(e.props).map(([k,v]) => `${k}=${v}`).join(" ")}</li>`).join("");
+}
+
+function newSession() {
+  state.sessionStart = Date.now(); state.screen = "home"; state.selected = null;
+  state.focusId = null; state.played = null; state.pulled.clear();
+  log("session_start");
+  render();
+}
+
+/* ---------- Events ---------- */
+$("#main").addEventListener("click", e => {
+  const c = e.target.closest(".card");
+  if (c) {
+    state.selected = c.dataset.id; state.selectedSource = c.dataset.source; state.focusId = c.dataset.id;
+    state.screen = "detail"; render(); return;
+  }
+  if (e.target.id === "backBtn") { state.screen = "home"; render(); return; }
+  if (e.target.id === "newBtn") { newSession(); return; }
+  if (e.target.id === "playBtn") {
+    const id = state.selected;
+    if (state.pullNext) {   // title left between render and Play
+      state.pullNext = false; $("#pullNext").checked = false;
+      state.pulled.add(id);
+      log("play_failed", {title_id: id, reason: "title_unavailable"});
+      const rail = buildRail();
+      state.notice = `"${CATALOG[id].title}" just left StreamLine. Here's the rest of Spotlight.`;
+      state.focusId = rail ? rail[0].id : null;
+      state.screen = "home"; render(); return;
+    }
+    const s = secs();
+    state.played = {id, source: state.selectedSource, s};
+    log("play_start", {title_id: id, source: state.selectedSource, seconds_since_session_start: s});
+    state.screen = "playing"; render();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && state.screen === "detail") { state.screen = "home"; render(); }
+});
+$("#themeBtn").addEventListener("click", () => { state.theme = state.theme === "dark" ? "light" : "dark"; render(); });
+document.querySelectorAll('input[name="variant"]').forEach(r => r.addEventListener("change", e => {
+  state.variant = e.target.value; newSession();
+}));
+document.querySelectorAll('input[name="fail"]').forEach(r => r.addEventListener("change", e => {
+  state.fail = e.target.value;
+  state.expired = new Set(state.fail === "few" ? ["t03","t06","t08","t10","t11"] : []);
+  state.screen = "home"; render();
+}));
+$("#pullNext").addEventListener("change", e => { state.pullNext = e.target.checked; });
+$("#endBtn").addEventListener("click", () => {
+  if (!state.played) log("session_end_no_play", {session_length_s: secs()});
+  newSession();
+});
+setInterval(() => { $("#clockPill").textContent = "Session " + fmt(secs()); }, 1000);
+$("#clockPill").textContent = "Session 0 s";
+
+newSession();
+</script>
+</body>
+</html>

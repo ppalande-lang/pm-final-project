@@ -166,7 +166,7 @@ const state = {
   theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   variant: "spotlight", fail: "none", pullNext: false,
   screen: "home", selected: null, selectedSource: null, focusId: null,
-  sessionStart: Date.now(), played: null, notice: "", expired: new Set(), pulled: new Set(),
+  sessionStart: Date.now(), played: null, railShown: false, impressionLogged: false, railChecked: false, notice: "", expired: new Set(), pulled: new Set(),
   events: [],
 };
 
@@ -180,8 +180,10 @@ function log(name, props = {}) {
 }
 
 // Safety guard + FR2/FR3/FR4: only editorial IDs that exist in the catalog, are licensed,
-// and don't repeat a franchise. Backup list fills gaps. Fewer than 8 → hide the rail.
+// and don't repeat a franchise. Backup list fills gaps.
+// FR2: the 8-title minimum applies only at first load; once shown, the rail stays (min 1).
 function buildRail() {
+  const min = state.railShown ? 1 : MIN_PICKS;
   const seen = new Set(), out = [];
   for (const pick of [...EDITORIAL, ...BACKUP]) {
     if (out.length >= MAX_PICKS) break;
@@ -192,7 +194,7 @@ function buildRail() {
     seen.add(t.franchise);
     out.push({...pick, ...t});
   }
-  return out.length >= MIN_PICKS ? out : null;
+  return out.length >= min ? out : null;
 }
 
 function card(item, source, idx) {
@@ -211,17 +213,22 @@ function renderHome() {
   if (state.variant === "spotlight") {
     if (state.fail === "error") {
       log("rail_error", {reason: "load_failed_or_timeout_2s"});
-    } else {
+    } else if (state.railShown || !state.railChecked) {
       rail = buildRail();
-      if (!rail) log("rail_suppressed", {valid_titles: countValid()});
+      if (!rail && !state.railShown) log("rail_suppressed", {valid_titles: countValid()});
     }
+    state.railChecked = true;      // FR2: hide-or-show is decided once per session
   }
   if (rail) {
     html += `<section class="row" aria-labelledby="spot-h">
       <h2 id="spot-h">Spotlight</h2>
       <p class="sub">${rail.length} films picked by StreamLine editors this week. No algorithm, no repeats.</p>
       <div class="rail">${rail.map(r => card(r, "spotlight")).join("")}</div></section>`;
-    log("rail_impression", {titles: rail.length});
+    state.railShown = true;
+    if (!state.impressionLogged) {           // FR7: at most one impression per session
+      log("rail_impression", {titles: rail.length});
+      state.impressionLogged = true;
+    }
   }
   html += `<section class="row byw" aria-labelledby="byw-h">
       <h2 id="byw-h">Because you watched Iron Vector</h2>
@@ -229,8 +236,10 @@ function renderHome() {
       <div class="rail">${BYW.map(id => card({id}, "because_you_watched")).join("")}</div></section>`;
   $("#main").innerHTML = html;
   state.notice = "";
-  const target = (state.focusId && $(`.card[data-id="${state.focusId}"]`)) || $(".card");
-  if (target && state.focusId) target.focus();
+  if (state.focusId) {
+    const target = $(`.card[data-id="${state.focusId}"]`) || $(".card");
+    if (target) target.focus();
+  }
 }
 
 function countValid() {
@@ -287,6 +296,7 @@ function renderLog() {
 function newSession() {
   state.sessionStart = Date.now(); state.screen = "home"; state.selected = null;
   state.focusId = null; state.played = null; state.pulled.clear();
+  state.railShown = false; state.impressionLogged = false; state.railChecked = false;
   log("session_start");
   render();
 }
@@ -308,7 +318,7 @@ $("#main").addEventListener("click", e => {
       log("play_failed", {title_id: id, reason: "title_unavailable"});
       const rail = buildRail();
       state.notice = `"${CATALOG[id].title}" just left StreamLine. Here's the rest of Spotlight.`;
-      state.focusId = rail ? rail[0].id : null;
+      state.focusId = rail ? rail[0].id : BYW[0];   // 0 picks left → first card of next row
       state.screen = "home"; render(); return;
     }
     const s = secs();
@@ -327,7 +337,7 @@ document.querySelectorAll('input[name="variant"]').forEach(r => r.addEventListen
 document.querySelectorAll('input[name="fail"]').forEach(r => r.addEventListener("change", e => {
   state.fail = e.target.value;
   state.expired = new Set(state.fail === "few" ? ["t03","t06","t08","t10","t11"] : []);
-  state.screen = "home"; render();
+  newSession();   // a forced failure simulates a fresh app load
 }));
 $("#pullNext").addEventListener("change", e => { state.pullNext = e.target.checked; });
 $("#endBtn").addEventListener("click", () => {

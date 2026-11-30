@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamLine Spotlight · Now / Next / Later Roadmap</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f6f7f9; --surface: #ffffff; --border: #c9ced6;
+    --text: #15181d; --muted: #4a515c; --accent: #1d4ed8;
+    --core-bg: #dbe7fe; --core-fg: #1e3a8a;
+    --adj-bg: #fdf0c4; --adj-fg: #713f12;
+    --exp-bg: #ece6fd; --exp-fg: #4c1d95;
+    --cut-bg: #fde2e2; --cut-fg: #8a1c1c;
+    --pill-bg: #eceff3; --pill-fg: #2b3038;
+  }
+  [data-theme="dark"] {
+    --bg: #101216; --surface: #1b1f25; --border: #3a414c;
+    --text: #eef1f5; --muted: #b6bdc8; --accent: #8fb3ff;
+    --core-bg: #1f3a66; --core-fg: #dbe7fe;
+    --adj-bg: #5a3d0c; --adj-fg: #fdf0c4;
+    --exp-bg: #3d2a6b; --exp-fg: #ece6fd;
+    --cut-bg: #5c1f1f; --cut-fg: #fde2e2;
+    --pill-bg: #2a3038; --pill-fg: #e3e7ed;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  .sub { color: var(--muted); margin: 0; max-width: 860px; }
+  .toggle { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+            padding: 8px 14px; font: inherit; cursor: pointer; }
+  .toggle:focus-visible, .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .mix { margin: 12px 28px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .mix strong { color: var(--text); }
+  main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 8px 28px 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .lane { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .lane h2 { margin: 0 0 2px; font-size: 1.15rem; }
+  .lane .hint { margin: 0 0 12px; color: var(--muted); font-size: .88rem; }
+  .card { width: 100%; text-align: left; display: block; background: var(--bg); color: var(--text);
+          border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; cursor: pointer; font: inherit; }
+  .card:hover { border-color: var(--accent); }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .card .id { font-weight: 700; color: var(--muted); font-size: .85rem; }
+  .card .title { font-weight: 600; margin: 2px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--pill-bg); color: var(--pill-fg); }
+  .b70 { background: var(--core-bg); color: var(--core-fg); }
+  .b20 { background: var(--adj-bg); color: var(--adj-fg); }
+  .b10 { background: var(--exp-bg); color: var(--exp-fg); }
+  .details { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .9rem; }
+  .card[aria-expanded="true"] .details { display: block; }
+  .details dt { font-weight: 700; margin-top: 6px; }
+  .details dd { margin: 0; color: var(--text); }
+  .caret { color: var(--muted); font-size: .8rem; }
+  section.cut { margin: 0 28px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  section.cut h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .cutchip { background: var(--cut-bg); color: var(--cut-fg); }
+  .legend { color: var(--muted); font-size: .85rem; margin: 0 28px 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StreamLine Spotlight · Now / Next / Later</h1>
+    <p class="sub">Persona: The Discerning Long-Time Viewer · Primary metric: <strong>session-to-play rate</strong> (% of sessions with a title started within 10 min) · Guardrails: weekly watch time per active subscriber; completion rate of Spotlight starts · Team: 2 engineers + 1 designer, 3-week sprint.</p>
+  </div>
+  <button class="toggle" id="themeToggle" type="button" aria-pressed="false">🌙 Dark mode</button>
+</header>
+
+<div class="mix" id="mix"></div>
+<p class="legend">Click a card to expand it. Quadrant: Value 4–5 = high, Effort 1–2 = low. Buckets: 70 Core · 20 Adjacent · 10 Explore.</p>
+
+<main>
+  <section class="lane" aria-labelledby="h-now"><h2 id="h-now">Now</h2><p class="hint">This 3-week sprint: one major project v1 plus one quick win</p><div id="lane-Now"></div></section>
+  <section class="lane" aria-labelledby="h-next"><h2 id="h-next">Next</h2><p class="hint">Next 1–2 cycles, scoping started</p><div id="lane-Next"></div></section>
+  <section class="lane" aria-labelledby="h-later"><h2 id="h-later">Later</h2><p class="hint">Explore bets and the rest of the backlog (Fill-Ins are distractions this quarter)</p><div id="lane-Later"></div></section>
+</main>
+
+<section class="cut" aria-labelledby="h-cut">
+  <h2 id="h-cut">Cut List</h2>
+  <table><thead><tr><th>ID</th><th>Feature</th><th>Value / Effort</th><th>Reason</th></tr></thead><tbody id="cut-body"></tbody></table>
+</section>
+
+<script>
+const METRIC = "Session-to-play rate (primary) · median time to first play (secondary)";
+const ITEMS = [
+  { id:"A1a", feature:"Spotlight Curated Rail (v1)", value:5, effort:3, quadrant:"Major Project", bucket:"70", lane:"Now",
+    rationale:"Goes straight at the moment of misery: a short, trusted, hand-picked rail replaces 20 minutes of scrolling past repetitive “Because you watched” picks (BUG-1091, UXR-01, 04).",
+    metric:METRIC + ". Guardrails: weekly watch time per active subscriber; Spotlight completion rate.",
+    ships:"One editorial rail of 8–10 hand-picked titles at the top of the TV and web home screens, set by hand in a simple admin list. It ignores “Because you watched” logic. It also ships the event tracking for session-to-play, time to first play, and sessions that end with nothing played (no baseline exists yet).",
+    done:"End of week 3. The rail is live behind a flag for 50% of subscribers (the rest are the control), events show up in the dashboard, and watch time and Spotlight completion are tracked as guardrails." },
+  { id:"A2", feature:"“Why You’ll Love This” Label", value:4, effort:2, quadrant:"Quick Win", bucket:"70", lane:"Now",
+    rationale:"A one-line reason on each Spotlight card lets the viewer trust a pick without leaving StreamLine to check it (UXR-10), which shortens time to first play.",
+    metric:METRIC + ". Watch the Spotlight completion rate so the labels don't turn into clickbait.",
+    ships:"A one-line reason on every Spotlight rail card, shown on focus/hover (editor-written for v1, matched to the viewer's last genre watched).",
+    done:"End of week 2. Labels show on 100% of rail cards in the 50% group, and taps on the reason are logged against plays." },
+  { id:"A1", feature:"Spotlight Curated Rail (full rollout)", value:5, effort:4, quadrant:"Major Project", bucket:"70", lane:"Next",
+    rationale:"Scales v1 to every subscriber with a weekly refresh and per-region picks, once session-to-play shows v1 works.",
+    metric:METRIC + ". Roll out only if weekly watch time holds.",
+    scope:"Roll out to 100%, refresh weekly, add per-region picks, and hand curation to an editorial calendar once v1 lifts session-to-play without hurting watch time." },
+  { id:"A4a", feature:"Mood-Based Entry Point (v1: mood chips on rail)", value:4, effort:3, quadrant:"Major Project", bucket:"70", lane:"Next",
+    rationale:"Covers the mood searches that fail today (BUG-1080, UXR-07) inside the rail, without adding a step at login.",
+    metric:METRIC + ". Compare plays from mood-filtered rails with the unfiltered rail.",
+    scope:"4–6 mood chips (e.g. “slow and quiet”, “funny”, “edge of my seat”) that filter the Spotlight rail in place, with no login step." },
+  { id:"A4", feature:"Mood-Based Entry Point (full)", value:4, effort:4, quadrant:"Major Project", bucket:"70", lane:"Later",
+    rationale:"Only worth it if A4a shows mood picks lead to plays. A step at login could slow time to first play.",
+    metric:METRIC + ".",
+    outcome:"Viewers who know their mood but not the title find a match anywhere in the catalog in under 2 minutes.",
+    source:"UXR-07, BUG-1080 (search only matches exact titles), UXR-09" },
+  { id:"A5", feature:"Personalized Spotlight Queue", value:4, effort:5, quadrant:"Major Project", bucket:"10", lane:"Later",
+    rationale:"An AI taste-profile list is an unproven bet, and the persona distrusts the algorithm (UXR-10). Earn trust with editorial picks first.",
+    metric:METRIC + "; Spotlight completion rate (trust check).",
+    outcome:"Each viewer gets a “Your Spotlight” list they trust as much as the editorial rail.",
+    source:"Backlog/AI roadmap idea. The research points the other way (UXR-10, distrust of the algorithm)" },
+  { id:"A7", feature:"Curator Profiles", value:4, effort:4, quadrant:"Major Project", bucket:"10", lane:"Later",
+    rationale:"Named curators could deepen trust in Spotlight (UXR-04, 10), but the bet only makes sense after the rail proves itself.",
+    metric:METRIC + "; weekly return rate to Spotlight.",
+    outcome:"Viewers follow curators whose taste they trust, so they come back to Spotlight every week.",
+    source:"UXR-04 (competitor that hand-picks films), UXR-10" },
+  { id:"A3", feature:"Hidden Gem Badge", value:3, effort:1, quadrant:"Fill-In", bucket:"70", lane:"Later",
+    rationale:"Fits a quality-focused viewer but adds little to session-to-play on its own. It is a distraction this quarter.",
+    metric:METRIC + " (small expected effect).",
+    outcome:"Quality-focused viewers spot strong low-viewcount titles at a glance.",
+    source:"Backlog idea, loosely tied to UXR-02 (tired of “three more action sequels”)" },
+  { id:"A6", feature:"Spotlight Digest Email", value:3, effort:2, quadrant:"Fill-In", bucket:"20", lane:"Later",
+    rationale:"Copies the competitor's weekly two-film email (UXR-04) but works outside the app session the primary metric measures.",
+    metric:"Indirect: email-attributed sessions → session-to-play rate.",
+    outcome:"Lapsed and light viewers come back to the app with three picks already chosen.",
+    source:"UXR-04 (the competitor's weekly email with two hand-picked films)" },
+  { id:"A8", feature:"Watch Party (Spotlight)", value:1, effort:5, quadrant:"Time Sinker", bucket:"10", lane:"Cut",
+    reason:"Time Sinker: sync and chat infrastructure would take the whole team for more than a cycle, with no research behind it and no link to the solo “what do I watch tonight” problem." },
+  { id:"A9", feature:"Advanced Filter Engine", value:3, effort:3, quadrant:"Time Sinker", bucket:"70", lane:"Cut",
+    reason:"Time Sinker: more ways to browse 15,000 titles lengthens the scroll we are trying to end. A4a covers the real need (mood)." },
+  { id:"A10", feature:"Offline Download", value:1, effort:4, quadrant:"Time Sinker", bucket:"20", lane:"Cut",
+    reason:"Time Sinker: it needs DRM and licensing work, serves a mobile travel case, and does nothing for sessions that end with nothing played." }
+];
+
+const BUCKET_LABEL = { "70":"70 Core", "20":"20 Adjacent", "10":"10 Explore" };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+function card(it) {
+  let extra = "";
+  if (it.lane === "Now") extra = `<dt>What ships</dt><dd>${esc(it.ships)}</dd><dt>Done when</dt><dd>${esc(it.done)}</dd>`;
+  if (it.lane === "Next") extra = `<dt>Scope</dt><dd>${esc(it.scope)}</dd>`;
+  if (it.lane === "Later") extra = `<dt>Outcome</dt><dd>${esc(it.outcome)}</dd><dt>Request came from</dt><dd>${esc(it.source)}</dd>`;
+  return `<button type="button" class="card" aria-expanded="false">
+    <div class="top"><span class="id">${esc(it.id)}</span><span class="caret" aria-hidden="true">▸ details</span></div>
+    <div class="title">${esc(it.feature)}</div>
+    <div class="chips">
+      <span class="chip">Value ${it.value}</span><span class="chip">Effort ${it.effort}</span>
+      <span class="chip">${esc(it.quadrant)}</span><span class="chip b${it.bucket}">${BUCKET_LABEL[it.bucket]}</span>
+    </div>
+    <dl class="details"><dt>Rationale</dt><dd>${esc(it.rationale)}</dd><dt>Metric link</dt><dd>${esc(it.metric)}</dd>${extra}</dl>
+  </button>`;
+}
+
+["Now","Next","Later"].forEach(l => {
+  document.getElementById("lane-" + l).innerHTML = ITEMS.filter(i => i.lane === l).map(card).join("");
+});
+document.getElementById("cut-body").innerHTML = ITEMS.filter(i => i.lane === "Cut").map(i =>
+  `<tr><td><strong>${esc(i.id)}</strong></td><td>${esc(i.feature)}</td><td><span class="chip cutchip">V${i.value} / E${i.effort}</span></td><td>${esc(i.reason)}</td></tr>`).join("");
+
+document.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => {
+  const open = c.getAttribute("aria-expanded") === "true";
+  c.setAttribute("aria-expanded", String(!open));
+  c.querySelector(".caret").textContent = open ? "▸ details" : "▾ hide";
+}));
+
+function pct(list) {
+  const n = list.length || 1, c = b => Math.round(100 * list.filter(i => i.bucket === b).length / n);
+  return `${c("70")} / ${c("20")} / ${c("10")}`;
+}
+const now = ITEMS.filter(i => i.lane === "Now");
+const active = ITEMS.filter(i => i.lane !== "Cut");
+document.getElementById("mix").innerHTML =
+  `<strong>Now lane mix (70 / 20 / 10): ${pct(now)}</strong>. Both Now items are 70 Core, and neither 10 Explore bet (A5, A7) is cheap enough for this cycle's capacity. ` +
+  `Whole roadmap without cuts (${active.length} rows): ${pct(active)}.`;
+
+const btn = document.getElementById("themeToggle");
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  btn.textContent = t === "dark" ? "☀️ Light mode" : "🌙 Dark mode";
+  btn.setAttribute("aria-pressed", String(t === "dark"));
+}
+setTheme(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+btn.addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+</script>
+</body>
+</html>

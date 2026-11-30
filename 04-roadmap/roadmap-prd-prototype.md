@@ -123,12 +123,12 @@ _Secondary guardrail (tracked, not gating): completion rate of Spotlight starts,
 | ID | Rule | From |
 |---|---|---|
 | FR1 | Spotlight renders as row 1 of home and is fully visible without scrolling at 1920×1080 (TV) and 1280×720 (web). | M1 |
-| FR2 | The rail shows between 8 and 10 titles. If fewer than 8 valid titles remain after checks, the rail is hidden and standard home shows. | M2 |
+| FR2 | The rail shows between 8 and 10 titles. The 8-title minimum is checked **once, at first home load** of a session: if fewer than 8 are valid, the rail is hidden for the whole session. Once the rail has shown, it stays for the rest of the session even if pulled titles drop it below 8, and it hides only if 0 picks remain. | M2 |
 | FR3 | 100% of rail titles come from the editorial config list. 0 titles come from the recommendation service. | M2 |
 | FR4 | At most 1 title per franchise on the rail (config validation rejects duplicates). | M2 |
 | FR5 | Card to playback takes ≤ 2 actions. Play has default focus on the detail panel. | M3 |
 | FR6 | Subscribers are split 50/50 into Spotlight vs control. Assignment is sticky for the test duration. | M4 |
-| FR7 | Events `session_start`, `rail_impression`, `play_start` (with `source` and `seconds_since_session_start`), and `session_end_no_play` fire for both groups and reach the dashboard. | M4 |
+| FR7 | Events `session_start`, `rail_impression`, `play_start` (with `source` and `seconds_since_session_start`), and `session_end_no_play` fire for both groups and reach the dashboard. `rail_impression` fires **at most once per session** (first time the rail is shown), not on every return to home. | M4 |
 
 **Smart behaviors**
 
@@ -139,7 +139,8 @@ _Secondary guardrail (tracked, not gating): completion rate of Spotlight starts,
 | Fewer than 8 config titles are valid (missing from catalog, license expired) | The rail is hidden, not shown short. `rail_suppressed` is logged with the count. |
 | Viewer has already finished a pick (Should) | That card is hidden and the next title on the editor's backup list fills its slot. |
 | Viewer selects a card | The detail panel opens with Play focused, so one more press plays. |
-| Title becomes unavailable between render and Play | Show "This one just left StreamLine". Focus returns to the next card. `play_failed` is logged. |
+| Title becomes unavailable between render and Play | Show "This one just left StreamLine". The card is removed and focus moves to the first remaining Spotlight card. The rail stays even if it drops below 8 (FR2). If 0 picks remain, focus moves to the first card of the next row. `play_failed` is logged. |
+| Viewer returns to home from a detail panel | Focus returns to the card they opened. No new `rail_impression` is logged (FR7). |
 | Session ends with no title started | `session_end_no_play` is logged with session length. This is the moment-of-misery counter. |
 
 **Technical constraints (what not to build)**
@@ -166,9 +167,10 @@ _Secondary guardrail (tracked, not gating): completion rate of Spotlight starts,
 - **Rail fails or is slow:** fall back to standard home within 2 s. Never show a blank or spinning row.
 - **Too few valid picks:** hide the rail instead of showing 3 titles that look broken.
 - **Every pick already watched:** the backup list fills in. If it runs out, hide the rail.
-- **Title pulled mid-session:** inline message, focus moves on, failure logged.
+- **Title pulled mid-session:** inline message, card removed, focus moves to the first remaining Spotlight card, failure logged. The rail does not disappear mid-session because of the 8-title minimum (FR2).
+- **Impression inflation:** backing in and out of titles must not add impressions. One `rail_impression` per session keeps the share of rail views that lead to a play honest (FR7).
 - **Viewer opens detail then backs out repeatedly:** no penalty. Focus is restored each time and no session-ending event fires until the app closes.
-- **Safety / hallucination guard:** nothing on the rail is generated. Every title ID is validated against the catalog before render, and any reason text is editor-written only. An unknown ID or empty title drops the card, and the FR2 count check then decides whether the rail shows at all. The rail can never invent a title, a reason, or a rating.
+- **Safety / hallucination guard:** nothing on the rail is generated. Every title ID is validated against the catalog before render, and any reason text is editor-written only. An unknown ID or empty title drops the card, and the FR2 count check at first load then decides whether the rail shows at all. The rail can never invent a title, a reason, or a rating.
 
 **Decision log**
 

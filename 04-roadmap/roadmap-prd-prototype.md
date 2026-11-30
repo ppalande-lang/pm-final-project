@@ -14,11 +14,11 @@ Quadrant rule: Value 4–5 = high, Effort 1–2 = low. Quick Win = high value / 
 
 | ID | Feature | Value (1–5) | Effort (1–5) | Quadrant | Bucket | Lane | Rationale |
 |---|---|---|---|---|---|---|---|
-| A1a | Spotlight Curated Rail (v1) | 5 | 3 | Major Project | 70 Core | Now | Goes straight at the moment of misery: a short, trusted, hand-picked rail replaces 20 minutes of scrolling past repetitive "Because you watched" picks (BUG-1091, UXR-01, 04). |
+| A1a | Spotlight Curated Rail (v1) | 5 | 3 | Major Project | 70 Core | Now | Moves session-to-play directly: a short, trusted, hand-picked rail replaces the moment of misery, 20 minutes of scrolling past repetitive "Because you watched" picks (BUG-1091, UXR-01, 04). |
 | A1 | Spotlight Curated Rail (full rollout) | 5 | 4 | Major Project | 70 Core | Next | Scales v1 to every subscriber with a weekly refresh and per-region picks, once session-to-play shows v1 works. |
-| A2 | "Why You'll Love This" Label | 4 | 2 | Quick Win | 70 Core | Now | A one-line reason on each Spotlight card lets the viewer trust a pick without leaving StreamLine to check it (UXR-10), which shortens time to first play. |
+| A2 | "Why You'll Love This" Label | 4 | 2 | Quick Win | 70 Core | Now | A one-line reason on each Spotlight card lets the viewer trust a pick without leaving StreamLine to check it (UXR-10), which lifts session-to-play by cutting time to first play. |
 | A3 | Hidden Gem Badge | 3 | 1 | Fill-In | 70 Core | Later | Fits a quality-focused viewer but adds little to session-to-play on its own. It is a distraction this quarter. |
-| A4a | Mood-Based Entry Point (v1: mood chips on the Spotlight rail) | 4 | 3 | Major Project | 70 Core | Next | Covers the mood searches that fail today (BUG-1080, UXR-07) inside the rail, without adding a step at login. |
+| A4a | Mood-Based Entry Point (v1: mood chips on the Spotlight rail) | 4 | 3 | Major Project | 70 Core | Next | Lifts session-to-play for viewers who know their mood but not a title: covers the mood searches that fail today (BUG-1080, UXR-07) inside the rail, without adding a step at login. |
 | A4 | Mood-Based Entry Point (full: mood picker at login + catalog-wide) | 4 | 4 | Major Project | 70 Core | Later | Only worth it if A4a shows mood picks lead to plays. A step at login could slow time to first play. |
 | A5 | Personalized Spotlight Queue | 4 | 5 | Major Project | 10 Explore | Later | An AI taste-profile list is an unproven bet, and the persona distrusts the algorithm (UXR-10). Earn trust with editorial picks first. |
 | A6 | Spotlight Digest Email | 3 | 2 | Fill-In | 20 Adjacent | Later | Copies the competitor's weekly two-film email (UXR-04) but works outside the app session the primary metric measures. |

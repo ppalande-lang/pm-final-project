@@ -91,12 +91,12 @@
 const METRIC = "Session-to-play rate (primary) · median time to first play (secondary)";
 const ITEMS = [
   { id:"A1a", feature:"Spotlight Curated Rail (v1)", value:5, effort:3, quadrant:"Major Project", bucket:"70", lane:"Now",
-    rationale:"Goes straight at the moment of misery: a short, trusted, hand-picked rail replaces 20 minutes of scrolling past repetitive “Because you watched” picks (BUG-1091, UXR-01, 04).",
+    rationale:"Moves session-to-play directly: a short, trusted, hand-picked rail replaces the moment of misery, 20 minutes of scrolling past repetitive “Because you watched” picks (BUG-1091, UXR-01, 04).",
     metric:METRIC + ". Guardrails: weekly watch time per active subscriber; Spotlight completion rate.",
     ships:"One editorial rail of 8–10 hand-picked titles at the top of the TV and web home screens, set by hand in a simple admin list. It ignores “Because you watched” logic. It also ships the event tracking for session-to-play, time to first play, and sessions that end with nothing played (no baseline exists yet).",
     done:"End of week 3. The rail is live behind a flag for 50% of subscribers (the rest are the control), events show up in the dashboard, and watch time and Spotlight completion are tracked as guardrails." },
   { id:"A2", feature:"“Why You’ll Love This” Label", value:4, effort:2, quadrant:"Quick Win", bucket:"70", lane:"Now",
-    rationale:"A one-line reason on each Spotlight card lets the viewer trust a pick without leaving StreamLine to check it (UXR-10), which shortens time to first play.",
+    rationale:"A one-line reason on each Spotlight card lets the viewer trust a pick without leaving StreamLine to check it (UXR-10), which lifts session-to-play by cutting time to first play.",
     metric:METRIC + ". Watch the Spotlight completion rate so the labels don't turn into clickbait.",
     ships:"A one-line reason on every Spotlight rail card, shown on focus/hover (editor-written for v1, matched to the viewer's last genre watched).",
     done:"End of week 2. Labels show on 100% of rail cards in the 50% group, and taps on the reason are logged against plays." },
@@ -105,7 +105,7 @@ const ITEMS = [
     metric:METRIC + ". Roll out only if weekly watch time holds.",
     scope:"Roll out to 100%, refresh weekly, add per-region picks, and hand curation to an editorial calendar once v1 lifts session-to-play without hurting watch time." },
   { id:"A4a", feature:"Mood-Based Entry Point (v1: mood chips on rail)", value:4, effort:3, quadrant:"Major Project", bucket:"70", lane:"Next",
-    rationale:"Covers the mood searches that fail today (BUG-1080, UXR-07) inside the rail, without adding a step at login.",
+    rationale:"Lifts session-to-play for viewers who know their mood but not a title: covers the mood searches that fail today (BUG-1080, UXR-07) inside the rail, without adding a step at login.",
     metric:METRIC + ". Compare plays from mood-filtered rails with the unfiltered rail.",
     scope:"4–6 mood chips (e.g. “slow and quiet”, “funny”, “edge of my seat”) that filter the Spotlight rail in place, with no login step." },
   { id:"A4", feature:"Mood-Based Entry Point (full)", value:4, effort:4, quadrant:"Major Project", bucket:"70", lane:"Later",

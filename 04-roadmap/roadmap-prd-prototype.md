@@ -75,10 +75,120 @@ Whole roadmap without the cuts (9 rows: Now + Next + Later): 67 / 11 / 22 (6 Cor
 
 _The key elements of your simplified PRD._
 
-_____
+**Spotlight Curated Rail (v1) · A1a** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
+
+### 1. The big picture
+
+**Vision:** The Discerning Long-Time Viewer opens StreamLine and starts a title they trust within 10 minutes, without the scroll.
+
+**Press release:**
+
+> *StreamLine puts the picks first.* Starting this week, half of StreamLine subscribers will see Spotlight as the first row on their home screen: 8–10 titles chosen by a StreamLine editor, not by "Because you watched." For long-time viewers who have been scrolling for 20 minutes through 15,000 titles and the same franchise three times over, only to close the app and put on a DVD (UXR-01), the evening now starts with a short list someone actually chose.
+>
+> Every Spotlight pick is two presses from playing: select it, then press Play. There are no extra rows to work through and no algorithm guessing from last night. "I just want someone I trust to tell me what's worth watching," said a lapsed subscriber who left for a competitor's two hand-picked films a week (UXR-04). Spotlight brings that choice back inside StreamLine.
+
+**Success metrics:**
+
+| Metric | Type | Definition | Target |
+|---|---|---|---|
+| Session-to-play rate | Primary | % of home sessions with a title started within 10 min of session start, Spotlight (50%) vs control (50%) | TBD. Baseline captured in week 1 via M4 tracking; target set before go/no-go |
+| Weekly watch time per active subscriber | Guardrail | Mean weekly minutes watched, Spotlight vs control | TBD. Must not drop vs control; threshold set once baseline exists |
+
+_Secondary guardrail (tracked, not gating): completion rate of Spotlight starts, so we know we are not buying quick plays that get abandoned._
+
+### 2. The details
+
+**User stories**
+
+1. **As a** Discerning Long-Time Viewer opening StreamLine on a weeknight, **I want** a short, hand-picked list at the top of my home screen **so that** I don't spend 20 minutes scrolling past "Because you watched" repeats.
+   - AC: Spotlight is row 1 and fully visible without scrolling on TV (1080p) and web (≥1280 px wide).
+   - AC: It shows 8–10 titles, all from the editorial list, with at most 1 title per franchise.
+2. **As** that viewer, **I want** to start a Spotlight pick in two presses **so that** I'm watching something within 10 minutes instead of giving up.
+   - AC: Selecting a card opens a detail panel with **Play** already focused, and pressing Play starts playback. That is 2 actions total.
+   - AC: Back from the detail panel returns focus to the same card. Browsing position is never lost.
+3. **As** the PM for Spotlight, **I want** every session tagged by variant and outcome **so that** I can make the go/no-go call on session-to-play with watch time protected.
+   - AC: 50/50 assignment, sticky per subscriber for the whole test.
+   - AC: `session_start`, `rail_impression`, `play_start {source, seconds_since_session_start}`, and `session_end_no_play` appear in the dashboard for both groups.
+
+**Screens to build (3)**
+
+| # | Screen | UI elements |
+|---|---|---|
+| 1 | **Entry point: Home with Spotlight** | StreamLine header · "Spotlight: picked by our editors" rail title · 8–10 poster cards (title, year, genre, runtime) · focus/hover state on cards · the existing "Because you watched" row below (unchanged) · variant indicator (prototype only) |
+| 2 | **Feature core: Title detail** | Title, year, runtime, genre · editor's one-line reason (A2 slot; empty state allowed) · **Play** button (default focus) · Back button · "Picked by StreamLine editors" provenance line |
+| 3 | **Success: Now playing** | "Now playing: [title]" confirmation · time from session start to play (e.g. "1 min 12 s, within your 10-min window") · source tag (Spotlight / other row) · Back to home · event log of the session (prototype only, shows M4 events firing) |
+
+**Functional requirements (from Must Have)**
+
+| ID | Rule | From |
+|---|---|---|
+| FR1 | Spotlight renders as row 1 of home and is fully visible without scrolling at 1920×1080 (TV) and 1280×720 (web). | M1 |
+| FR2 | The rail shows between 8 and 10 titles. If fewer than 8 valid titles remain after checks, the rail is hidden and standard home shows. | M2 |
+| FR3 | 100% of rail titles come from the editorial config list. 0 titles come from the recommendation service. | M2 |
+| FR4 | At most 1 title per franchise on the rail (config validation rejects duplicates). | M2 |
+| FR5 | Card to playback takes ≤ 2 actions. Play has default focus on the detail panel. | M3 |
+| FR6 | Subscribers are split 50/50 into Spotlight vs control. Assignment is sticky for the test duration. | M4 |
+| FR7 | Events `session_start`, `rail_impression`, `play_start` (with `source` and `seconds_since_session_start`), and `session_end_no_play` fire for both groups and reach the dashboard. | M4 |
+
+**Smart behaviors**
+
+| Situation (If…) | Outcome (Then…) |
+|---|---|
+| Viewer is in the control group | No rail. Standard home shows. All M4 events still fire so the groups compare cleanly. |
+| Rail data fails to load or takes more than 2 s | Standard home shows with no blank row and no error. `rail_error` is logged. |
+| Fewer than 8 config titles are valid (missing from catalog, license expired) | The rail is hidden, not shown short. `rail_suppressed` is logged with the count. |
+| Viewer has already finished a pick (Should) | That card is hidden and the next title on the editor's backup list fills its slot. |
+| Viewer selects a card | The detail panel opens with Play focused, so one more press plays. |
+| Title becomes unavailable between render and Play | Show "This one just left StreamLine". Focus returns to the next card. `play_failed` is logged. |
+| Session ends with no title started | `session_end_no_play` is logged with session length. This is the moment-of-misery counter. |
+
+**Technical constraints (what not to build)**
+
+- **No external APIs.** The prototype uses a hard-coded title list inline. No catalog, recommendation, or ratings service.
+- **No login.** The prototype assumes a signed-in subscriber. Variant is set by a toggle, not by an account.
+- **`useState`-style local state only.** All state lives in memory in one page (plain JS state object). No backend, database, local storage, or analytics SDK. Events are written to an on-screen log.
+- No video playback. "Now playing" is a confirmation screen, not a player.
+- No admin UI. Picks are a config array, edited by hand.
+
+### 3. The logistics
+
+**Features out (Won't Have now)**
+
+- Personalized or AI-ranked Spotlight (A5). The persona distrusts the algorithm (UXR-10).
+- Mood chips on the rail (A4a). These are in Next.
+- Weekly refresh, per-region picks, 100% rollout (A1). These are in Next.
+- Mood search fix (BUG-1080), Spotlight Digest Email (A6), Hidden Gem Badge (A3).
+- Third-party ratings or reviews. This would add an external dependency.
+- (Should/Could deferred from the build: "Why You'll Love This" label ships as A2, plus admin UI, trailer on focus, curator name, "Seen it" dismiss, daily order rotation.)
+
+**Edge cases**
+
+- **Rail fails or is slow:** fall back to standard home within 2 s. Never show a blank or spinning row.
+- **Too few valid picks:** hide the rail instead of showing 3 titles that look broken.
+- **Every pick already watched:** the backup list fills in. If it runs out, hide the rail.
+- **Title pulled mid-session:** inline message, focus moves on, failure logged.
+- **Viewer opens detail then backs out repeatedly:** no penalty. Focus is restored each time and no session-ending event fires until the app closes.
+- **Safety / hallucination guard:** nothing on the rail is generated. Every title ID is validated against the catalog before render, and any reason text is editor-written only. An unknown ID or empty title drops the card, and the FR2 count check then decides whether the rail shows at all. The rail can never invent a title, a reason, or a rating.
+
+**Decision log**
+
+| # | Decision | Why it protects scope |
+|---|---|---|
+| D1 | The "Why You'll Love This" label (A2) ships as its own Now item, not as part of A1a's Musts. | A1a can launch and be measured even if label copy slips. Two items can't block each other in a 3-week sprint. |
+| D2 | Picks live in a hand-edited config list, not an admin tool. | Saves designer and engineer time for M1–M4. 8–10 titles that change rarely in v1 don't need a UI. The admin tool moves to Next with A1's weekly refresh. |
+
+**Evals (prototype test targets)**
+
+| # | Type | Target |
+|---|---|---|
+| E1 | Accuracy | 100% of rendered rail titles match the editorial config and pass the catalog check across 20 scripted loads: 0 algorithmic titles, 0 duplicate franchises, 0 invalid IDs. |
+| E2 | Time-on-task | In a moderated test with 5 viewers matching the persona (long-tenured, high-engagement), 5/5 start a title from Spotlight within the 10-min session-to-play window, with a median under 2 min from home load to Play. |
+| E3 | Safety triggers | The fallback fires on 100% of forced failures (rail load error, fewer than 8 valid titles, title pulled). 0 blank rails or error screens shown to the viewer. |
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+**Prototype:** [`04-roadmap/prototype.html`](prototype.html), a single self-contained file (open it in any browser).
+
+Demonstrates the A1a core flow: Spotlight as row 1 of home, then pick to Play in 2 actions, then a "Now playing" screen with time-to-play against the 10-min session-to-play window. It includes a control/Spotlight variant toggle, forced-failure fallbacks, a live M4 event log, and a light/dark theme toggle.
